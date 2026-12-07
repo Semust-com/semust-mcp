@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.11.1] - 2026-12-07
+
+### Changed
+- Facebook Pages and Instagram posting is open to every Semust user (beta): Meta approved the app on 2026-12-07. The server instructions no longer tell your assistant that these platforms are waiting for Meta's approval, and the `platform_coming_soon` troubleshooting row says what it means now.
+
 ## [1.11.0] - 2026-11-21
 
 ### Added — Search Console content groups (7 tools)

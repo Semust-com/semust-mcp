@@ -29,7 +29,7 @@ from mcp.types import ToolAnnotations
 
 load_dotenv()
 
-__version__ = "1.11.0"
+__version__ = "1.11.1"
 
 API_KEY = os.environ.get("SEMUST_API_KEY", "")
 BASE_URL = os.environ.get("SEMUST_BASE_URL", "https://api.semust.com/v1/mcp")
@@ -380,7 +380,7 @@ CONTENT GROUP RULES (content_group_* — these change the user's Semust project)
 8. content_group_get compares the first and second half of the date range. avg_position_change < 0 means the group moved UP. Search Console lags 2 days.
 
 SOCIAL POSTING RULES (CRITICAL — these tools publish publicly in the user's name):
-1. Call social_get_accounts first. If accounts is empty, tell the user to connect an account in Semust > Proje > Sosyal Medya. If a platform shows can_connect=false and stage "coming_soon", say it is coming soon (Facebook and Instagram are awaiting Meta's approval) — do not promise a date.
+1. Call social_get_accounts first. If accounts is empty, tell the user to connect an account in Semust > Proje > Sosyal Medya. If a platform shows can_connect=false and stage "coming_soon", say it is coming soon — do not promise a date. LinkedIn, Facebook Pages and Instagram are open to everyone (Facebook and Instagram in beta since 2026-12-07).
 2. Use only destination_id values from the latest social_get_accounts of THIS project. If there is more than one destination and the user did not name one, list them (name, profile or page, platform) and ASK. Never pick a default.
 3. Never publish or schedule without an explicit yes. Before any mode="schedule" or mode="now", call social_create_post with dry_run=true (the default), then show the user the exact text (per destination when you use caption_overrides), the destinations, the time in the user's timezone and any warnings. Only after the user clearly agrees, call it again with the SAME arguments and dry_run=false. Saving a draft (mode="draft") is fine when the user asked for a draft. The same applies to social_update_post when it changes the text or time of a scheduled post or sets mode="now", to social_retry_post and to social_delete_post: say what will happen and wait for a yes.
 4. Write only what the user asked for. Text you wrote yourself is a proposal: show it in the dry run and let the user change it.
@@ -419,7 +419,7 @@ ERROR HANDLING — give clear actionable guidance:
 - "wrong_key_type" → The user configured a Looker Studio key. They need an MCP key from Semust > Ayarlar > MCP Kurulumu.
 - "target_not_found" → The destination_id is stale or from another project. Call social_get_accounts again and use the new ids.
 - "reconnect_required" → Tell user: "This account's connection expired. Reconnect it in Semust > Sosyal Medya > Hesaplar."
-- "platform_coming_soon" → Facebook and Instagram posting is waiting for Meta's approval; only LinkedIn works for now.
+- "platform_coming_soon" → that platform is not open to this user yet; say it is coming soon and do not promise a date.
 - "post_not_editable" or "post_publishing" → The post is already published or being published and can no longer be changed. Use social_get_post to show its status.
 - "nothing_to_retry" → No delivery of that post has failed; nothing to do.
 - "media_not_owned" → Upload the image with social_import_media first and use the url it returns.
@@ -2969,7 +2969,7 @@ def social_get_accounts(project_id: str) -> str:
     Tips:
     - A LinkedIn connection usually has several destinations: the person's profile (kind "profile") and the company pages they manage (kind "page"). Ask which one when the user did not say
     - reconnect_required=true: the user must reconnect that account in Semust before it can post
-    - stage "coming_soon" with can_connect=false: that platform is not open to this user yet (Facebook and Instagram are awaiting Meta's approval)
+    - stage "coming_soon" with can_connect=false: that platform is not open to this user yet (Facebook and Instagram are open to everyone, in beta, since 2026-12-07)
     - Use server_time as "now" and timezone for publish_at, unless the user names another timezone
 
     Args:

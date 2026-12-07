@@ -621,7 +621,7 @@ picking the block that matches your operating system.
 | "Invalid API key" (401) | Double-check your key in [Semust Settings](https://semust.com) |
 | `scoped_key_required` or `write_scope_required` | Social media needs an MCP key: Semust > Settings → MCP Setup > create one with "Can post to social media" switched on, put it in your config, restart Claude |
 | `wrong_key_type` | You pasted a Looker Studio key. Create an MCP key in Semust > Settings → MCP Setup |
-| `platform_coming_soon` | Facebook and Instagram posting opens after Meta's review; LinkedIn works now |
+| `platform_coming_soon` | That platform is not open to your account yet. Facebook Pages and Instagram are open to everyone (beta) since 2026-12-07; connect them in Semust > Sosyal Medya |
 | `ImportError: cannot import name 'eval_type_backport'` | Your `mcp` package is too old for the pydantic you have. Run `pip install -U -r requirements.txt` |
 | "User not active" (403) | You need a paid plan — [semust.com/fiyatlar](https://semust.com/fiyatlar) |
 | "Search Console not connected" | Connect GSC in Semust > Project Settings > Integrations |
