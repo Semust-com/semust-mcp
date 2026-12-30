@@ -222,7 +222,7 @@ Add `mcpServers` to the file. If the file already has content, **merge** this in
       },
       "alwaysAllow": [
         "list_projects",
-        "get_keywords", "get_pages", "get_performance",
+        "get_keywords", "get_pages", "get_performance", "get_ai_performance",
         "report_cannibalization", "report_monthly_summary", "report_long_tail",
         "report_winner_loser", "report_questions", "report_content_decay",
         "report_striking_distance", "report_low_ctr", "report_thin_content",
@@ -271,7 +271,7 @@ Add `mcpServers` to the file. If the file already has content, **merge** this in
       },
       "alwaysAllow": [
         "list_projects",
-        "get_keywords", "get_pages", "get_performance",
+        "get_keywords", "get_pages", "get_performance", "get_ai_performance",
         "report_cannibalization", "report_monthly_summary", "report_long_tail",
         "report_winner_loser", "report_questions", "report_content_decay",
         "report_striking_distance", "report_low_ctr", "report_thin_content",
@@ -326,7 +326,7 @@ enough on either.
 
 ### Step 4: Verify
 
-In a new Claude chat, look for the **tools icon** (hammer/wrench) near the text input. Click it — you should see "semust-mcp" with 89 tools.
+In a new Claude chat, look for the **tools icon** (hammer/wrench) near the text input. Click it — you should see "semust-mcp" with 90 tools.
 
 Type: **"Show me my projects"** — Claude should list your Semust projects.
 
@@ -334,7 +334,7 @@ Type: **"Show me my projects"** — Claude should list your Semust projects.
 
 ## Load only the tools you need
 
-By default the server exposes all 89 tools. To keep your assistant focused, set `SEMUST_MCP_TOOLSETS` to the families you use. `list_projects` is always included.
+By default the server exposes all 90 tools. To keep your assistant focused, set `SEMUST_MCP_TOOLSETS` to the families you use. `list_projects` is always included.
 
 ```json
 "env": {
@@ -375,7 +375,7 @@ Unset, empty or `all` loads everything. A misspelt name loads everything and pri
 
 ---
 
-## Available Tools (89)
+## Available Tools (90)
 
 ### Projects
 | Tool | Description |
@@ -388,6 +388,7 @@ Unset, empty or `all` loads everything. A misspelt name loads everything and pri
 | `get_keywords` | Top keywords by clicks with growth metrics |
 | `get_pages` | Top pages by clicks with growth metrics |
 | `get_performance` | Daily traffic overview with before/after comparison |
+| `get_ai_performance` | Traffic from Google's AI Overviews and AI Mode: share of all Google traffic, daily trend, pages, countries, devices (no queries or position; data from 18 May 2026) |
 
 ### Search Console — Reports
 | Tool | Description |
@@ -496,7 +497,7 @@ profiles and session journeys are deliberately not exposed.
 | `metrik_get_breakdown` | Any dimension: pages, sources, channels, UTM, countries, cities, devices, browsers, OS |
 | `metrik_get_events` | Event counts by type — clicks, form submits, outbound links |
 | `metrik_compare_events` | Event counts across two periods, with change and percentage |
-| `metrik_get_goals` | Goal completions and conversion rates |
+| `metrik_get_goals` | Goal completions and conversion rates, with phone, WhatsApp and form leads counted automatically |
 | `metrik_get_products` | Product-level sales, units and revenue |
 | `metrik_get_revenue_breakdown` | Revenue by country or device |
 | `metrik_get_funnel` | A funnel defined in the conversation, measured on the spot |
@@ -597,7 +598,7 @@ claude mcp add --scope user semust -- /path/to/semust-mcp/.venv/bin/python /path
 
 **Verify:** run `claude mcp list` — you should see `semust: ... - ✔ Connected`. Inside Claude Code,
 reload the window (VS Code: **Developer: Reload Window**) or restart the CLI, then type `/mcp` to
-see the server and its 89 tools. Ask **"Show me my Semust projects"** to confirm it works.
+see the server and its 90 tools. Ask **"Show me my Semust projects"** to confirm it works.
 
 ---
 

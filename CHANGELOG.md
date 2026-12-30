@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.12.0] - 2026-12-30
+
+### Added — traffic from Google's AI answers
+- `get_ai_performance` — the clicks and impressions your site got from Google's AI Overviews and AI Mode (Search Console's new generative-AI data, opened by Google on 2026-12-09). It returns the AI share of all your Google clicks and impressions, the daily trend with a first-half vs second-half comparison, the pages that get AI traffic with the AI share of each page's impressions, and countries and devices. `search_type="discover"` gives Discover's AI cards. It is the same data as Semust > Search Console > Yapay Zekâ Performansı.
+- Google gives no queries and no position for this data, and nothing before 2026-05-18. The tool says so in every answer (`_meta.notes`), and an earlier start date is moved to 2026-05-18 (`clamped: true`).
+- Read-only, family `gsc`, in the README's `alwaysAllow` list.
+
+### Changed
+- 90 tools (was 89).
+- `metrik_get_goals` also returns `lead_goals`: phone taps (`tel:` links), WhatsApp taps and contact / quote form submissions, counted with no setup — for most local-business sites the only conversions there are. In `lead_goals`, `unique_visitors` is people and `conversions` is taps or submissions. Each goal field is absent when it has nothing in the period.
+- `ga_report_landing_page_performance`: `conversion_rate` is the share of a page's organic sessions with at least one key event, so it never goes above 100% (`key_events` is still the raw count). The summary adds `total_sessions` and `converting_sessions`. An `event_name` that is not a GA4 key event comes back with a `note` and the `available_key_events`.
+
+### Tests
+- `tests/test_ai_performance_tool.py` runs the tool against a fake API on localhost: path, query parameters and defaults, the id check, the error format and the family. Tested on mcp 1.30 and 2.3.
+
+---
+
 ## [1.11.1] - 2026-12-07
 
 ### Changed
@@ -103,7 +120,7 @@ These tools publish in the user's name, so several layers decide whether a post 
 - `competitor_get_status` — what a new run would cost, the credit balance, and which domains are already cached
 
 ### Read-only on purpose
-A competitor run bills DataForSEO per request (~$0.014-$0.033 a credit). A model that
+A competitor run is billed per request. A model that
 re-ran one because it misread "check my competitors" would have spent the customer's
 quota on a question they did not ask, so `/run` and `/discover` are deliberately NOT in
 the MCP group. `competitor_get_status` is what keeps that honest rather than merely

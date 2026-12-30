@@ -29,7 +29,7 @@ from mcp.types import ToolAnnotations
 
 load_dotenv()
 
-__version__ = "1.11.1"
+__version__ = "1.12.0"
 
 API_KEY = os.environ.get("SEMUST_API_KEY", "")
 BASE_URL = os.environ.get("SEMUST_BASE_URL", "https://api.semust.com/v1/mcp")
@@ -111,6 +111,7 @@ Search Console tools:
 - User asks about "keywords", "queries", "what people search" → get_keywords
 - User asks about "pages", "URLs", "which pages perform" (in search) → get_pages
 - User asks about "search traffic trends", "GSC overview" → get_performance
+- User asks about "AI Overviews traffic", "AI Mode", "traffic from Google's AI answers", "AI share of my traffic" → get_ai_performance (no queries, no position; data from 2026-05-18)
 - User asks about "cannibalization", "competing pages" → report_cannibalization
 - User asks about "monthly report", "summary", "how was this month" → report_monthly_summary
 - User asks about "long-tail", "multi-word queries" → report_long_tail
@@ -617,6 +618,41 @@ def get_performance(
     return api_get(f"/projects/{_safe_project_id(project_id)}/search-console/performance", {
         "start_date": start_date, "end_date": end_date,
         "country": country, "device": device,
+    })
+
+
+@mcp.tool()
+def get_ai_performance(
+    project_id: str,
+    start_date: str,
+    end_date: str,
+    search_type: str = "web",
+    limit: int = 50,
+) -> str:
+    """Get the Google traffic that came from Google's AI features: AI Overviews and AI Mode (Search Console's generative-AI data).
+
+    When to use: User asks how much traffic comes from AI Overviews / AI Mode / Google's AI answers, which pages get AI traffic, whether AI traffic is growing, or what share of Google traffic is AI.
+    Do NOT use for: Keywords or queries (Google gives none for AI data — use get_keywords), positions (none either), AI Overview keyword tracking (use ai_rank_get_keywords), overall Google traffic (use get_performance).
+
+    Returns: {_meta: {pages_total, pages_returned, truncated, notes}, start_date, end_date, data_start, clamped, before_data_start, summary: {overall, before, after, growth}, share: {clicks_pct, impressions_pct}, overall: {clicks, impressions, ctr}, daily: [{date, ai_clicks, ai_impressions, ai_ctr, clicks, impressions}], pages: [{page, ai_clicks, ai_impressions, ai_ctr, clicks, impressions, ai_click_share, ai_impression_share}], countries: [{key, ai_clicks, ai_impressions, ai_ctr}], devices: [...], partial: [...]}
+
+    Tips:
+    - Data starts 2026-05-18. An earlier start_date is moved there (clamped=true); a range that ends before it returns before_data_start=true and no data.
+    - share = AI's part of the site's overall Google clicks/impressions in the same range; ai_impression_share per page = how much of that page's Google impressions were AI answers. All CTR and share values are percentages (0-100).
+    - ai_impression_share is null when the page is missing from the overall top list.
+    - The summary splits the range in half and compares before/after, like get_performance (no position).
+    - partial lists breakdowns Google failed to return (e.g. "countries"); the rest is still valid.
+
+    Args:
+        project_id: Project ID from list_projects
+        start_date: Start date YYYY-MM-DD (data exists from 2026-05-18)
+        end_date: End date YYYY-MM-DD
+        search_type: "web" (Google Search, default) or "discover" (Discover's AI cards)
+        limit: Max pages (default 50, max 500)
+    """
+    return api_get(f"/projects/{_safe_project_id(project_id)}/search-console/ai-performance", {
+        "start_date": start_date, "end_date": end_date,
+        "search_type": search_type, "limit": str(limit),
     })
 
 
@@ -1393,13 +1429,15 @@ def ga_report_landing_page_performance(
     When to use: User asks "which pages convert best?", "landing page performance", "conversion rate by page", "SEO ROI", or wants to connect traffic to business outcomes.
     Do NOT use for: General page traffic (use ga_get_pages), page engagement (use ga_report_engagement_analysis).
 
-    Returns: {report, summary: {total_pages, total_key_events, overall_conversion_rate, pages_with_conversions, optimization_opportunities}, top_converters: [{landing_page, sessions, key_events, conversion_rate}], opportunities: [{landing_page, sessions, key_events, conversion_rate}], period}
+    Returns: {report, summary: {total_pages, total_sessions, total_key_events, converting_sessions, overall_conversion_rate, pages_with_conversions, optimization_opportunities}, top_converters: [{landing_page, sessions, key_events, converting_sessions, conversion_rate}], opportunities: [...same fields], period, event_filter?, note?, available_key_events?}
 
     Tips:
-    - Filtered to ORGANIC SEARCH traffic only (most relevant for SEO)
+    - Filtered to ORGANIC SEARCH traffic only (most relevant for SEO); totals are organic too
+    - conversion_rate = % of the page's organic sessions with at least one key event (GA4 session key event rate), never above 100%. key_events is the raw count and can exceed sessions
     - top_converters: pages that have conversions — sorted by key_events
     - opportunities: pages with 10+ sessions but ZERO conversions — high traffic, no conversion = optimization target
-    - Use event_name to filter by specific conversion (e.g. "form_submit", "purchase")
+    - Use event_name to filter by one key event (e.g. "purchase"). sessions stay ALL organic sessions of the page
+    - event_name must be a GA4 key event: if it is not (or never happened), the result has a note and available_key_events
     - If no data, user may not have key events configured in GA4
 
     Args:
@@ -2567,13 +2605,15 @@ def metrik_get_goals(
     When to use: User asks about conversions, goals, signups, "how many people completed X", or conversion rate on their own analytics.
     Do NOT use for: Raw event counts (use metrik_get_events), e-commerce orders (use metrik_get_products).
 
-    Returns: {fast_goals: {_meta, items: [{name, conversions, unique_visitors, conversion_rate}]}, visitors, event_goals?: {_meta, items: [{name, count, percentage}]}, period}
+    Returns: {fast_goals?: {_meta, items: [{name, conversions, unique_visitors, conversion_rate}]}, lead_goals?: {_meta, items: [{type, name, conversions, unique_visitors, conversion_rate}]}, visitors, event_goals?: {_meta, items: [{name, count, percentage}]}, period}
 
     Tips:
-    - fast_goals are URL-pattern goals configured in Semust — this is what almost every customer uses
+    - lead_goals are counted automatically with no setup: type "phone" (tel: link taps), "whatsapp" (WhatsApp link taps), "form" (form submissions). For local businesses these are usually the real conversions
+    - In lead_goals, unique_visitors is the number of people (leads); conversions is the number of taps/submissions
+    - fast_goals are URL-pattern goals configured in Semust
     - event_goals are goals the site fires in code. Very few sites do, so the field is usually absent
     - conversion_rate is unique converters divided by visitors, as a percentage
-    - Both fields absent means the project has no goals configured. Suggest setting one up in Semust > Semust Metrik > Goals rather than reporting zero conversions
+    - Each field is absent when it has nothing in the period. All three absent means no goals fired: suggest setting one up in Semust > Semust Metrik > Goals rather than reporting zero conversions
 
     Args:
         project_id: Project ID from list_projects
